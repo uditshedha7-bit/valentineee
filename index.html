@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Be My Valentine 💕</title>
+
+<style>
+* { box-sizing: border-box; font-family: 'Comic Sans MS', cursive; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 20px;
+  text-align: center;
+  width: 92%;
+  max-width: 420px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  z-index: 2;
+}
+
+h1 { color: #ff4d6d; }
+.hidden { display: none; }
+
+button {
+  font-size: 1.1rem;
+  padding: 12px 22px;
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+}
+
+#yes { background: #ff4d6d; color: white; }
+#no { background: #ccc; position: absolute; }
+
+.buttons {
+  margin-top: 25px;
+  position: relative;
+  height: 80px;
+}
+
+/* Slideshow */
+.slideshow {
+  width: 100%;
+  height: 240px;
+  overflow: hidden;
+  border-radius: 15px;
+  margin: 15px 0;
+}
+
+.slideshow img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+.slideshow img.active { display: block; }
+
+/* Typed text */
+#typedMessage {
+  min-height: 90px;
+  color: #ff4d6d;
+  font-size: 1.1rem;
+  line-height: 1.4rem;
+}
+
+/* Love reveal */
+#loveReveal {
+  font-size: 2rem;
+  margin-top: 10px;
+  color: #ff1e56;
+  display: none;
+}
+
+/* 💋 Kissing cartoon SVG */
+.kiss-scene {
+  position: relative;
+  height: 140px;
+  margin: 15px 0;
+}
+
+.character {
+  position: absolute;
+  top: 20px;
+  width: 80px;
+  transition: transform 1.5s ease;
+}
+
+.left { left: 10px; }
+.right { right: 10px; }
+
+.kiss .left { transform: translateX(90px) rotate(5deg); }
+.kiss .right { transform: translateX(-90px) rotate(-5deg); }
+
+.kiss-heart {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%) scale(0);
+  font-size: 2rem;
+  animation: heartPop 0.8s ease forwards;
+  animation-delay: 1.3s;
+}
+
+@keyframes heartPop {
+  0% { transform: translateX(-50%) scale(0); opacity: 0; }
+  60% { transform: translateX(-50%) scale(1.4); opacity: 1; }
+  100% { transform: translateX(-50%) scale(1); }
+}
+
+/* Blush */
+.blush {
+  fill: #ff8fab;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.kiss .blush { opacity: 0.8; }
+
+/* Confetti canvas */
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="confetti"></canvas>
+
+<audio id="music" loop>
+  <source src="https://www.bensound.com/bensound-music/bensound-love.mp3" type="audio/mpeg">
+</audio>
+
+<!-- PAGE 1 -->
+<div class="card" id="page1">
+  <h1>Hey <span id="name">Alex</span> 💕</h1>
+  <p>Will you be my Valentine?</p>
+  <div class="buttons">
+    <button id="yes">Yes 💖</button>
+    <button id="no">No 🙃</button>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="card hidden" id="page2">
+  <h1>Us 💘</h1>
+
+  <div class="slideshow">
+    <img src="/Users/uditshedha/Desktop/photo_2026-02-02 14.13.23.jpeg" class="active">
+    <img src="/Users/uditshedha/Desktop/photo_2026-02-02 14.21.46.jpeg">
+    <img src="/Users/uditshedha/Desktop/photo_2026-02-02 14.13.40.jpeg">
+  </div>
+
+  <!-- 💋 Kissing Cartoon SVG with blush -->
+  <div class="kiss-scene" id="kissScene">
+    <!-- Left character -->
+    <svg class="character left" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="50" fill="#FFD6A5"/>
+      <circle cx="45" cy="50" r="5" fill="#333"/>
+      <circle cx="75" cy="50" r="5" fill="#333"/>
+      <circle class="blush" cx="38" cy="65" r="7"/>
+      <circle class="blush" cx="82" cy="65" r="7"/>
+      <path d="M45 75 Q60 85 75 75" stroke="#333" stroke-width="4" fill="none"/>
+    </svg>
+
+    <!-- Right character -->
+    <svg class="character right" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="50" fill="#FFC8DD"/>
+      <circle cx="45" cy="50" r="5" fill="#333"/>
+      <circle cx="75" cy="50" r="5" fill="#333"/>
+      <circle class="blush" cx="38" cy="65" r="7"/>
+      <circle class="blush" cx="82" cy="65" r="7"/>
+      <path d="M45 78 Q60 70 75 78" stroke="#333" stroke-width="4" fill="none"/>
+    </svg>
+
+    <div class="kiss-heart">❤️</div>
+  </div>
+
+  <p id="typedMessage"></p>
+  <div id="loveReveal">I love you ❤️</div>
+</div>
+
+<script>
+/* CUSTOMIZE */
+const theirName = "Mahima";
+const loveMessage =
+  "Every moment with you feels special. " +
+  "You make my world brighter, my heart fuller, " +
+  "and my smile unstoppable.";
+
+document.getElementById("name").textContent = theirName;
+
+/* Buttons & pages */
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+const page1 = document.getElementById("page1");
+const page2 = document.getElementById("page2");
+const music = document.getElementById("music");
+const typedEl = document.getElementById("typedMessage");
+const loveReveal = document.getElementById("loveReveal");
+const kissScene = document.getElementById("kissScene");
+
+/* NO button dodge */
+noBtn.addEventListener("mouseover", () => {
+  noBtn.style.transform =
+    `translate(${Math.random()*200-100}px,${Math.random()*100-50}px)`;
+});
+
+/* YES button click */
+yesBtn.addEventListener("click", () => {
+  page1.classList.add("hidden");
+  page2.classList.remove("hidden");
+  music.play();
+  startSlideshow();
+  startKiss();
+  typeText();
+  confettiBoom();
+  if (navigator.vibrate) navigator.vibrate([200,100,200]);
+});
+
+/* Typing effect */
+function typeText() {
+  let i = 0;
+  const speed = 45;
+  typedEl.textContent = "";
+  const typing = setInterval(() => {
+    typedEl.textContent += loveMessage.charAt(i);
+    i++;
+    if (i >= loveMessage.length) {
+      clearInterval(typing);
+      setTimeout(() => {
+        loveReveal.style.display = "block";
+        confettiBoom();
+        if (navigator.vibrate) navigator.vibrate(400);
+      }, 800);
+    }
+  }, speed);
+}
+
+/* Photo slideshow */
+function startSlideshow() {
+  const slides = document.querySelectorAll(".slideshow img");
+  let index = 0;
+  setInterval(() => {
+    slides[index].classList.remove("active");
+    index = (index + 1) % slides.length;
+    slides[index].classList.add("active");
+  }, 2500);
+}
+
+/* Kissing animation */
+function startKiss() {
+  setTimeout(() => { kissScene.classList.add("kiss"); }, 600);
+}
+
+/* Confetti */
+function confettiBoom() {
+  const canvas = document.getElementById("confetti");
+  const ctx = canvas.getContext("2d");
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+
+  const pieces = Array.from({length: 120}, () => ({
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height - canvas.height,
+    r: Math.random()*6 + 4,
+    c: `hsl(${Math.random()*360},100%,70%)`,
+    v: Math.random()*3 + 2
+  }));
+
+  function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle = p.c;
+      ctx.fill();
+      p.y += p.v;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+</script>
+
+</body>
+</html>
